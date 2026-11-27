@@ -36,4 +36,9 @@
     <string name="biometric_prompt_title">Utilisez la biométrie pour valider</string>
 
     <string name="allow_camera_modal">Vous devez autoriser la caméra pour prendre une photo</string>
+
+    <string name="activate_notifications_dialog_message">Ne manquez rien de votre vie administrative !</string>
+    <string name="activate_notifications_dialog_button_ok_title">Activer les notifications</string>
+    <string name="activate_notifications_dialog_button_cancel_title">Plus tard</string>
+
 </resources>
