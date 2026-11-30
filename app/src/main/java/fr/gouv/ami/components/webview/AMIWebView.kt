@@ -55,8 +55,8 @@ import fr.gouv.ami.data.models.UrlAliases
 import fr.gouv.ami.data.models.UrlNavigation
 import fr.gouv.ami.global.PermissionManager
 import fr.gouv.ami.home.WebViewViewModel
-import fr.gouv.ami.home.WebviewScripts.Companion.nativeInfosScript
-import fr.gouv.ami.home.WebviewScripts.EventWebview
+import fr.gouv.ami.home.scripts.NativeInfosScripts.Companion.nativeInfosScript
+import fr.gouv.ami.home.scripts.EventsScripts.EventWebview
 import fr.gouv.ami.notifications.FirebaseService
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
