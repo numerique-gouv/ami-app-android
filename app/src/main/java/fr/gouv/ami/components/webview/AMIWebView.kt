@@ -57,6 +57,7 @@ import fr.gouv.ami.global.PermissionManager
 import fr.gouv.ami.home.WebViewViewModel
 import fr.gouv.ami.home.scripts.NativeInfosScripts.Companion.nativeInfosScript
 import fr.gouv.ami.home.scripts.EventsScripts.EventWebview
+import fr.gouv.ami.home.scripts.NativeAppStateScripts.Companion.nativeAppStateScript
 import fr.gouv.ami.notifications.FirebaseService
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
@@ -125,6 +126,11 @@ fun AMIWebView(
                     WebViewCompat.addDocumentStartJavaScript(
                         this,
                         nativeInfosScript(context),
+                        setOf("*")
+                    )
+                    WebViewCompat.addDocumentStartJavaScript(
+                        this,
+                        nativeAppStateScript(true),
                         setOf("*")
                     )
                 }
@@ -232,6 +238,10 @@ fun AMIWebView(
 
                                     }
                                 }
+                            }
+
+                            EventWebview.SHOW_PUSH_NOTIFICATION_CONSENT_DIALOG -> {
+                                notificationViewModel.showActivateNotificationDialog = true
                             }
 
                             else -> {}

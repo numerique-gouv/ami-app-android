@@ -29,7 +29,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.gouv.ami.R
 import fr.gouv.ami.global.BaseScreen
 import fr.gouv.ami.home.NotificationPermissionHandler
-import fr.gouv.ami.home.isPermissionGranted
+import fr.gouv.ami.notifications.NotificationPermissionManager
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
 
@@ -43,13 +43,14 @@ fun SettingsScreen(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var checked by remember { mutableStateOf(isPermissionGranted(context)) }
+    val notificationManager = NotificationPermissionManager()
+    var checked by remember { mutableStateOf(notificationManager.isPermissionGranted(context)) }
 
     // check notification permission when activity status is onResume
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                checked = isPermissionGranted(context)
+                checked = notificationManager.isPermissionGranted(context)
             }
         }
 

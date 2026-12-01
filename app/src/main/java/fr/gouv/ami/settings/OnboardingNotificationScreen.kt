@@ -23,7 +23,6 @@ import fr.gouv.ami.components.PrimaryButton
 import fr.gouv.ami.components.SecondaryButton
 import fr.gouv.ami.global.BaseScreen
 import fr.gouv.ami.home.NotificationPermissionHandler
-import fr.gouv.ami.home.markPermissionRequested
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
 
@@ -60,7 +59,7 @@ fun OnboardingNotificationScreen(notificationViewModel: NotificationViewModel, o
                 onChooseClick()
             }
             SecondaryButton(stringResource(R.string.maybe_later)) {
-                markPermissionRequested(context)
+                //markPermissionRequested(context)
                 onChooseClick()
             }
         }

@@ -7,12 +7,13 @@ import fr.gouv.ami.global.BaseViewModel
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 
-class NotificationViewModel: BaseViewModel() {
+class NotificationViewModel : BaseViewModel() {
     private val _notificationPermissionRequested = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val notificationPermissionRequested = _notificationPermissionRequested.asSharedFlow()
 
     var showNotificationPermissionGrantedBanner by mutableStateOf(false)
         private set
+    var showActivateNotificationDialog by mutableStateOf(false)
 
     private val _openNotificationSettings = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val openNotificationSettings = _openNotificationSettings.asSharedFlow()
