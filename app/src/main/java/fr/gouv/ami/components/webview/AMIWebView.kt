@@ -186,20 +186,6 @@ fun AMIWebView(
                                 }
                             }
 
-                            EventWebview.NOTIFICATION_PERMISSION_REQUESTED -> {
-                                // Trigger notification permission request
-                                webViewViewModel.viewModelScope.launch {
-                                    notificationViewModel.triggerNotificationPermissionRequest()
-                                }
-                            }
-
-                            EventWebview.NOTIFICATION_PERMISSION_REMOVED -> {
-                                // Open system settings to let user revoke permission
-                                webViewViewModel.viewModelScope.launch {
-                                    notificationViewModel.openNotificationSettings()
-                                }
-                            }
-
                             EventWebview.WEBAPP_BRIDGE_READY -> {
                                 Log.d(TAG, "webapp bridge is ready")
                                 webViewViewModel.webView?.post {

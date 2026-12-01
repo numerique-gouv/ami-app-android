@@ -1,4 +1,4 @@
-package fr.gouv.ami.settings
+package fr.gouv.ami.notifications
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
@@ -29,8 +29,6 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.gouv.ami.R
 import fr.gouv.ami.global.BaseScreen
 import fr.gouv.ami.home.NotificationPermissionHandler
-import fr.gouv.ami.notifications.NotificationPermissionManager
-import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
 
 @Composable
