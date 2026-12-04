@@ -55,8 +55,9 @@ import fr.gouv.ami.data.models.UrlAliases
 import fr.gouv.ami.data.models.UrlNavigation
 import fr.gouv.ami.global.PermissionManager
 import fr.gouv.ami.home.WebViewViewModel
-import fr.gouv.ami.home.WebviewScripts.Companion.nativeInfosScript
-import fr.gouv.ami.home.WebviewScripts.EventWebview
+import fr.gouv.ami.home.scripts.NativeInfosScripts.Companion.nativeInfosScript
+import fr.gouv.ami.home.scripts.EventsScripts.EventWebview
+import fr.gouv.ami.home.scripts.NativeAppStateScripts.Companion.nativeAppStateScript
 import fr.gouv.ami.notifications.FirebaseService
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
@@ -127,6 +128,11 @@ fun AMIWebView(
                         nativeInfosScript(context),
                         setOf("*")
                     )
+                    WebViewCompat.addDocumentStartJavaScript(
+                        this,
+                        nativeAppStateScript(context),
+                        setOf("*")
+                    )
                 }
 
                 setDownloadListener { url, userAgent, contentDisposition, mimeType, contentLength ->
@@ -180,20 +186,6 @@ fun AMIWebView(
                                 }
                             }
 
-                            EventWebview.NOTIFICATION_PERMISSION_REQUESTED -> {
-                                // Trigger notification permission request
-                                webViewViewModel.viewModelScope.launch {
-                                    notificationViewModel.triggerNotificationPermissionRequest()
-                                }
-                            }
-
-                            EventWebview.NOTIFICATION_PERMISSION_REMOVED -> {
-                                // Open system settings to let user revoke permission
-                                webViewViewModel.viewModelScope.launch {
-                                    notificationViewModel.openNotificationSettings()
-                                }
-                            }
-
                             EventWebview.WEBAPP_BRIDGE_READY -> {
                                 Log.d(TAG, "webapp bridge is ready")
                                 webViewViewModel.webView?.post {
@@ -234,6 +226,10 @@ fun AMIWebView(
                                 }
                             }
 
+                            EventWebview.SHOW_PUSH_NOTIFICATION_CONSENT_DIALOG -> {
+                                notificationViewModel.showActivateNotificationDialog = true
+                            }
+
                             else -> {}
                         }
                     }
@@ -244,19 +240,24 @@ fun AMIWebView(
     }
 
     LaunchedEffect(Unit) {
+        notificationViewModel.executeJavaScript.collect { script ->
+            webViewViewModel.webView?.evaluateJavascript(script, null)
+            Log.d("WebView", "Executed JavaScript: $script")
+        }
+    }
+
+    //must be call after executeJavaScript function
+    LaunchedEffect(Unit) {
+        notificationViewModel.updatePushNotification(activity)
+    }
+
+    LaunchedEffect(Unit) {
         webViewViewModel.refreshView.collect {
             //webViewViewModel.webView?.reload() doesn't work, the history is lost
             webViewViewModel.webView?.evaluateJavascript(
                 "window.location.reload();",
                 null
             )
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        notificationViewModel.executeJavaScript.collect { script ->
-            webViewViewModel.webView?.evaluateJavascript(script, null)
-            Log.d("WebView", "Executed JavaScript: $script")
         }
     }
 

@@ -23,7 +23,10 @@ fun PrimaryButton(text: String, onClick: () -> Unit) {
         shape = RectangleShape,
         colors = ButtonDefaults.buttonColors(contentColor = Color.White),
     ) {
-        Text(text, modifier = Modifier.padding(vertical = 6.dp))
+        Text(text = text,
+            modifier = Modifier.padding(vertical = 6.dp),
+            fontSize = 18.sp
+            )
     }
 }
 
