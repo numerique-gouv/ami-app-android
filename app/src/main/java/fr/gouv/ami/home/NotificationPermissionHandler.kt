@@ -29,13 +29,7 @@ fun NotificationPermissionHandler(notificationViewModel: NotificationViewModel) 
         contract = ActivityResultContracts.RequestPermission()
     ) { isGranted ->
         Log.d("NotificationPermission", "User responded: ${if (isGranted) "GRANTED" else "DENIED"}")
-
-        if (isGranted) {
-            notificationViewModel.showNotificationPermissionGrantedBanner()
-            notificationViewModel.setLocalStorage("notifications_enabled", "true")
-        } else {
-            notificationViewModel.setLocalStorage("notifications_enabled", "false")
-        }
+        notificationViewModel.updatePushNotification(context)
     }
 
     // Observe event for notification permission request

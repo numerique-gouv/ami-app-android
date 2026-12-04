@@ -1,5 +1,6 @@
 package fr.gouv.ami.notifications
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -41,8 +42,10 @@ class NotificationViewModel : BaseViewModel() {
         _executeJavaScript.tryEmit(script)
     }
 
-    fun setLocalStorage(key: String, value: String) {
-        val script = "localStorage.setItem('$key', '$value');"
+    fun updatePushNotification(context: Context) {
+        val isEnabled = NotificationPermissionManager().isPermissionGranted(context)
+        val script =
+            "window.NativeAppState.setPushNotificationEnabled($isEnabled);"
         runJavaScript(script)
     }
 }

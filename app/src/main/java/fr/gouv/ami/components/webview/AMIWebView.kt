@@ -130,7 +130,7 @@ fun AMIWebView(
                     )
                     WebViewCompat.addDocumentStartJavaScript(
                         this,
-                        nativeAppStateScript(true),
+                        nativeAppStateScript(context),
                         setOf("*")
                     )
                 }
@@ -240,19 +240,24 @@ fun AMIWebView(
     }
 
     LaunchedEffect(Unit) {
+        notificationViewModel.executeJavaScript.collect { script ->
+            webViewViewModel.webView?.evaluateJavascript(script, null)
+            Log.d("WebView", "Executed JavaScript: $script")
+        }
+    }
+
+    //must be call after executeJavaScript function
+    LaunchedEffect(Unit) {
+        notificationViewModel.updatePushNotification(activity)
+    }
+
+    LaunchedEffect(Unit) {
         webViewViewModel.refreshView.collect {
             //webViewViewModel.webView?.reload() doesn't work, the history is lost
             webViewViewModel.webView?.evaluateJavascript(
                 "window.location.reload();",
                 null
             )
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        notificationViewModel.executeJavaScript.collect { script ->
-            webViewViewModel.webView?.evaluateJavascript(script, null)
-            Log.d("WebView", "Executed JavaScript: $script")
         }
     }
 

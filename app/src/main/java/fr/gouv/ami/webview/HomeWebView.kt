@@ -1,6 +1,7 @@
 package fr.gouv.ami.webview
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.gouv.ami.Screen
 import fr.gouv.ami.components.HomeActivateNotificationsDialog
@@ -16,10 +17,12 @@ fun HomeWebView(
     notificationViewModel: NotificationViewModel,
     navigate: (Screen, String?, WebViewType?) -> Unit,
 ) {
+    val context = LocalContext.current
     val webViewViewModel = viewModel<WebViewViewModel>(
         factory = WebViewViewModelFactory(WebViewType.HOME)
     )
     webViewViewModel.currentUrl = startUrl
+
     BaseScreen(viewModel = webViewViewModel) {
         AMIWebView(
             webViewViewModel,
@@ -31,7 +34,10 @@ fun HomeWebView(
                 onDismissRequest = {
                     notificationViewModel.showActivateNotificationDialog = false
                 },
-                onConfirmation = {}
+                onConfirmation = {
+                    notificationViewModel.showActivateNotificationDialog = false
+                    notificationViewModel.updatePushNotification(context)
+                }
             )
         }
     }
