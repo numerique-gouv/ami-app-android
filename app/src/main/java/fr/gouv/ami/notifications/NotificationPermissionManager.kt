@@ -11,10 +11,12 @@ import android.provider.Settings
 import android.util.Log
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 
 class NotificationPermissionManager {
+    val TAG = this::class.java.simpleName
     val PREFS_NAME = "notification_permission_prefs"
-    val KEY_PERMISSION_REQUESTED = "permission_requested"
+    val KEY_PERMISSION_PERMANENTLY_DENIED = "permission_permanently_denied"
 
     /**
      * Opens the system settings page for app notifications.
@@ -35,7 +37,7 @@ class NotificationPermissionManager {
 
         intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         context.startActivity(intent)
-        Log.d("NotificationPermission", "Opened app notification settings")
+        Log.d(TAG, "Opened app notification settings")
     }
 
     fun isPermissionGranted(context: Context): Boolean {
@@ -66,18 +68,18 @@ class NotificationPermissionManager {
      * Checks if we have requested the notification permission at least once before.
      * This helps distinguish between "never asked" and "permanently denied" states.
      */
-    fun hasRequestedPermissionBefore(context: Context): Boolean {
+    fun hasPermanentlyDenied(context: Context): Boolean {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        return prefs.getBoolean(KEY_PERMISSION_REQUESTED, false)
+        return prefs.getBoolean(KEY_PERMISSION_PERMANENTLY_DENIED, false)
     }
 
     /**
-     * Marks that we have requested the notification permission.
+     * Marks that we have denied the notification permission.
      * Should be called before launching the permission request.
      */
-    fun markPermissionRequested(context: Context) {
+    fun setNotificationPermissionPermanentlyDenied(context: Context, denied: Boolean) {
         val prefs = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
-        prefs.edit().putBoolean(KEY_PERMISSION_REQUESTED, true).apply()
-        Log.d("NotificationPermission", "Marked permission as requested")
+        prefs.edit { putBoolean(KEY_PERMISSION_PERMANENTLY_DENIED, denied) }
+        Log.d(TAG, "notification permission permanently denied is $denied")
     }
 }

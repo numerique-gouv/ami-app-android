@@ -54,4 +54,27 @@ class PermissionManager(
             Manifest.permission.CAMERA
         )
     }
+
+    private fun hasNotificationPermission(): Boolean {
+        return ContextCompat.checkSelfPermission(
+            activity,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) == PackageManager.PERMISSION_GRANTED
+    }
+
+    fun requestNotificationPermission(
+        onResult: (granted: Boolean) -> Unit
+    ) {
+        Log.d("PermissionManager", "request notification permission")
+        if (hasNotificationPermission()) {
+            onResult(true)
+            return
+        }
+
+        activity.onPermissionNotificationResult = onResult
+
+        activity.permissionNotificationLauncher.launch(
+            Manifest.permission.POST_NOTIFICATIONS
+        )
+    }
 }

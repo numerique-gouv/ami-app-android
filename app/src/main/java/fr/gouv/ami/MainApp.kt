@@ -23,7 +23,7 @@ import fr.gouv.ami.dev.home.ReviewAppsScreen
 import fr.gouv.ami.home.FranceConnectionScreen
 import fr.gouv.ami.home.WebViewScreen
 import fr.gouv.ami.notifications.NotificationViewModel
-import fr.gouv.ami.notifications.SettingsScreen
+import fr.gouv.ami.notifications.NotificationsScreen
 import fr.gouv.ami.utils.storage.LowStorageManager
 import fr.gouv.ami.webview.WebViewType
 import kotlinx.coroutines.CoroutineScope
@@ -193,11 +193,10 @@ fun HomeApp(
                 })
         }
         composable(route = Screen.Settings.name) {
-            SettingsScreen(
+            NotificationsScreen(
                 onBackButton = {
                     navController.popBackStack()
-                },
-                notificationViewModel = notificationViewModel,
+                }
             )
         }
     }
