@@ -55,7 +55,7 @@ class PermissionManager(
         )
     }
 
-    private fun hasNotificationPermission(): Boolean {
+    private fun isNotificationPermissionGranted(): Boolean {
         return ContextCompat.checkSelfPermission(
             activity,
             Manifest.permission.POST_NOTIFICATIONS
@@ -66,7 +66,7 @@ class PermissionManager(
         onResult: (granted: Boolean) -> Unit
     ) {
         Log.d("PermissionManager", "request notification permission")
-        if (hasNotificationPermission()) {
+        if (isNotificationPermissionGranted()) {
             onResult(true)
             return
         }
