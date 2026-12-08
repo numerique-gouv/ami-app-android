@@ -305,15 +305,6 @@ fun AMIWebView(
                 .fillMaxSize()
                 .imePadding()
         ) {
-            if (notificationViewModel.showNotificationPermissionGrantedBanner) {
-                InformationBanner(
-                    informationType = InformationType.Validation,
-                    title = stringResource(R.string.notification_permission_granted),
-                    icon = R.drawable.ic_information_validation,
-                    onClose = { notificationViewModel.dismissNotificationPermissionGrantedBanner() }
-                )
-            }
-
             if (webViewViewModel.showSSLErrorBanner) {
                 InformationBanner(
                     informationType = InformationType.Error,

@@ -10,20 +10,10 @@ import kotlinx.coroutines.flow.asSharedFlow
 
 class NotificationViewModel : BaseViewModel() {
 
-    var showNotificationPermissionGrantedBanner by mutableStateOf(false)
-        private set
     var showActivateNotificationDialog by mutableStateOf(false)
 
     private val _executeJavaScript = MutableSharedFlow<String>(extraBufferCapacity = 1)
     val executeJavaScript = _executeJavaScript.asSharedFlow()
-
-    fun showNotificationPermissionGrantedBanner() {
-        showNotificationPermissionGrantedBanner = true
-    }
-
-    fun dismissNotificationPermissionGrantedBanner() {
-        showNotificationPermissionGrantedBanner = false
-    }
 
     fun runJavaScript(script: String) {
         _executeJavaScript.tryEmit(script)

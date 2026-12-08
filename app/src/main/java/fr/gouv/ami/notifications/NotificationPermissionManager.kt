@@ -1,7 +1,6 @@
 package fr.gouv.ami.notifications
 
 import android.Manifest
-import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -9,7 +8,6 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import android.util.Log
-import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
 
@@ -45,23 +43,6 @@ class NotificationPermissionManager {
             context,
             Manifest.permission.POST_NOTIFICATIONS
         ) == PackageManager.PERMISSION_GRANTED
-    }
-
-    /**
-     * Checks if we should show a rationale for requesting the permission.
-     * Returns true if the user previously denied the permission but hasn't permanently denied it yet.
-     * Returns false if:
-     * - Permission was never requested before (first time)
-     * - Permission was permanently denied (user selected "Don't ask again" or denied twice on Android 11+)
-     */
-    fun shouldShowRequestPermissionRationale(context: Context): Boolean {
-        val activity = context as? Activity
-        return activity?.let {
-            ActivityCompat.shouldShowRequestPermissionRationale(
-                it,
-                Manifest.permission.POST_NOTIFICATIONS
-            )
-        } ?: false
     }
 
     /**
