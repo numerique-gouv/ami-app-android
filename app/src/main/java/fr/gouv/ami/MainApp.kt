@@ -170,6 +170,9 @@ fun HomeApp(
                         }
                     }
                 },
+                navigateToSettings = {
+                    navController.navigate(Screen.Settings.name)
+                },
                 backButton = {
                     navController.popBackStack()
                 }

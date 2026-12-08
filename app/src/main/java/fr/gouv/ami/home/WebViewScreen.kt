@@ -20,6 +20,7 @@ fun WebViewScreen(
     webViewType: WebViewType,
     notificationViewModel: NotificationViewModel,
     navigate: (Screen, String?, WebViewType?) -> Unit,
+    navigateToSettings: () -> Unit,
     backButton: () -> Unit
 ) {
     val TAG = "WebViewScreen"
@@ -31,7 +32,8 @@ fun WebViewScreen(
         WebViewType.HOME -> HomeWebView(
             startUrl,
             notificationViewModel,
-            navigate
+            navigate,
+            navigateToSettings
         )
 
         WebViewType.SERVICE, WebViewType.CONNECTION -> ServiceWebView(
@@ -54,6 +56,7 @@ fun PreviewWebViewScreenLight() {
             webViewType = WebViewType.HOME,
             notificationViewModel = viewModel(),
             navigate = { _, _, _ -> },
+            navigateToSettings = {},
             backButton = {})
     }
 }
@@ -67,6 +70,7 @@ fun PreviewWebViewScreenDark() {
             webViewType = WebViewType.HOME,
             notificationViewModel = viewModel(),
             navigate = { _, _, _ -> },
+            navigateToSettings = {},
             backButton = {})
     }
 }

@@ -19,6 +19,7 @@ fun HomeWebView(
     startUrl: String,
     notificationViewModel: NotificationViewModel,
     navigate: (Screen, String?, WebViewType?) -> Unit,
+    navigateToSettings: () -> Unit
 ) {
     val TAG = "HomeWebView"
     val context = LocalContext.current as MainActivity
@@ -40,12 +41,7 @@ fun HomeWebView(
                 },
                 onConfirmation = {
                     notificationViewModel.showActivateNotificationDialog = false
-                    PermissionManager(context).requestNotificationPermission { granted ->
-                        Log.d(TAG, "granted : $granted")
-                        if (granted) {
-                            notificationViewModel.updatePushNotification(context)
-                        }
-                    }
+                    navigateToSettings()
                 }
             )
         }
