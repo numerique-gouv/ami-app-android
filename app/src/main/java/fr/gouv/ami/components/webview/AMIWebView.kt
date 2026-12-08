@@ -253,14 +253,14 @@ fun AMIWebView(
 
     //must be call after executeJavaScript function
     LaunchedEffect(Unit) {
-        notificationViewModel.updatePushNotification(activity)
+        notificationViewModel.updatePushNotificationStatusInWebApp(activity)
     }
 
     //check notification permission when activity status is onResume
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                notificationViewModel.updatePushNotification(activity)
+                notificationViewModel.updatePushNotificationStatusInWebApp(activity)
             }
         }
 

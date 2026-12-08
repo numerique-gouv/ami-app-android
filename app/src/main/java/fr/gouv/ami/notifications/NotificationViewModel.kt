@@ -29,7 +29,7 @@ class NotificationViewModel : BaseViewModel() {
         _executeJavaScript.tryEmit(script)
     }
 
-    fun updatePushNotification(context: Context) {
+    fun updatePushNotificationStatusInWebApp(context: Context) {
         val isEnabled = NotificationPermissionManager().isPermissionGranted(context)
         val script =
             "window.NativeAppState.setPushNotificationEnabled($isEnabled);"
