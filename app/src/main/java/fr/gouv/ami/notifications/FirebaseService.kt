@@ -8,20 +8,13 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import android.util.Log
-import android.webkit.CookieManager
 import androidx.core.app.ActivityCompat
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
 import com.google.firebase.messaging.RemoteMessage
-import fr.gouv.ami.BuildConfig
 import fr.gouv.ami.MainActivity
 import fr.gouv.ami.R
-import fr.gouv.ami.api.apiService
-import fr.gouv.ami.api.baseUrl
-import fr.gouv.ami.data.models.Subscription
-import fr.gouv.ami.data.models.SubscriptionRequest
-import fr.gouv.ami.utils.DeviceIdUtils
 import fr.gouv.ami.utils.storage.LowStorageManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -44,40 +37,9 @@ class FirebaseService : FirebaseMessagingService() {
 
         CoroutineScope(Dispatchers.IO).launch {
             LowStorageManager(applicationContext).saveFcmToken(token)
-            sendRegistration(token)
+            FirebaseManager(applicationContext).sendRegistration(token)
         }
     }
-
-    suspend fun sendRegistration(fcmToken: String) {
-        val cookieManager = CookieManager.getInstance()
-        val cookies = cookieManager.getCookie(baseUrl)
-        if (!cookies.isNullOrEmpty()) {
-            val values = cookies.split(";")
-            var bearer: String? = null
-            for (cookie in values) {
-                if (cookie.contains("token")) {
-                    bearer = cookie.split("\"")[1]
-                    Log.d(TAG, "bearer: $bearer")
-                    LowStorageManager(this).saveBearer(bearer)
-                    break
-                }
-            }
-            if (bearer != null) {
-                val deviceId = DeviceIdUtils(this).getOrCreateDeviceId()
-                val subscription = Subscription(
-                    fcmToken = fcmToken,
-                    deviceId = deviceId,
-                    platform = "android",
-                    appVersion = BuildConfig.VERSION_NAME,
-                    model = getDeviceModel()
-                )
-
-                apiService.registrations(bearer, SubscriptionRequest(subscription))
-
-            }
-        }
-    }
-
 
     override fun onMessageReceived(message: RemoteMessage) {
         createNotificationChannel()
@@ -128,13 +90,5 @@ class FirebaseService : FirebaseMessagingService() {
         val notificationManager: NotificationManager =
             getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         notificationManager.createNotificationChannel(channel)
-    }
-
-    /**
-     * Returns the device model for display/debugging purposes.
-     * Example: "Samsung SM-G991B"
-     */
-    fun getDeviceModel(): String {
-        return "${Build.MANUFACTURER} ${Build.MODEL}"
     }
 }

@@ -57,7 +57,7 @@ import fr.gouv.ami.global.PermissionManager
 import fr.gouv.ami.home.WebViewViewModel
 import fr.gouv.ami.home.WebviewScripts.Companion.nativeInfosScript
 import fr.gouv.ami.home.WebviewScripts.EventWebview
-import fr.gouv.ami.notifications.FirebaseService
+import fr.gouv.ami.notifications.FirebaseManager
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
 import fr.gouv.ami.utils.FileUtils
@@ -149,7 +149,7 @@ fun AMIWebView(
                                 webViewViewModel.viewModelScope.launch {
                                     val fcmToken = storage.getFcmToken()
                                     if (!fcmToken.isNullOrEmpty()) {
-                                        FirebaseService().sendRegistration(fcmToken)
+                                        FirebaseManager(context).sendRegistration(fcmToken)
                                     }
                                 }
                             }
