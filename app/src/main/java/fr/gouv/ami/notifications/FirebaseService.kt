@@ -37,7 +37,7 @@ class FirebaseService : FirebaseMessagingService() {
 
         CoroutineScope(Dispatchers.IO).launch {
             LowStorageManager(applicationContext).saveFcmToken(token)
-            FirebaseManager(applicationContext).sendRegistration(token)
+            RegistrationManager(applicationContext).send(token)
         }
     }
 

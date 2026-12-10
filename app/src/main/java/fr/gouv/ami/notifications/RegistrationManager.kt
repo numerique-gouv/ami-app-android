@@ -12,12 +12,12 @@ import fr.gouv.ami.data.models.SubscriptionRequest
 import fr.gouv.ami.utils.DeviceIdUtils
 import fr.gouv.ami.utils.storage.LowStorageManager
 
-class FirebaseManager(
+class RegistrationManager(
     private val context: Context
 ) {
     val TAG = this::class.java.simpleName
 
-    suspend fun sendRegistration(fcmToken: String) {
+    suspend fun send(fcmToken: String) {
         val cookieManager = CookieManager.getInstance()
         val cookies = cookieManager.getCookie(baseUrl)
         if (!cookies.isNullOrEmpty()) {
