@@ -1,4 +1,4 @@
-package fr.gouv.ami.settings
+package fr.gouv.ami.notifications
 
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Column
@@ -26,30 +26,32 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
+import fr.gouv.ami.MainActivity
 import fr.gouv.ami.R
 import fr.gouv.ami.global.BaseScreen
-import fr.gouv.ami.home.NotificationPermissionHandler
-import fr.gouv.ami.home.isPermissionGranted
-import fr.gouv.ami.notifications.NotificationViewModel
+import fr.gouv.ami.global.PermissionManager
 import fr.gouv.ami.ui.theme.AMITheme
 
 @Composable
-fun SettingsScreen(
-    notificationViewModel: NotificationViewModel,
+fun NotificationsScreen(
     onBackButton: () -> Unit,
 ) {
 
-    NotificationPermissionHandler(notificationViewModel)
-    val context = LocalContext.current
+    val TAG = "NotificationsScreen"
+    val context = LocalContext.current as MainActivity
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    var checked by remember { mutableStateOf(isPermissionGranted(context)) }
+    val notificationManager = NotificationPermissionManager()
+    var checked by remember { mutableStateOf(notificationManager.isPermissionGranted(context)) }
 
     // check notification permission when activity status is onResume
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
-                checked = isPermissionGranted(context)
+                checked = notificationManager.isPermissionGranted(context)
+                if (checked) {
+                    notificationManager.setNotificationPermissionPermanentlyDenied(context, false)
+                }
             }
         }
 
@@ -82,9 +84,20 @@ fun SettingsScreen(
                     checked = checked,
                     onCheckedChange = { checked ->
                         if (checked) {
-                            notificationViewModel.triggerNotificationPermissionRequest()
+                            if (notificationManager.hasPermanentlyDenied(context)) {
+                                notificationManager.openAppNotificationSettings(context)
+                            } else {
+                                PermissionManager(context).requestNotificationPermission { granted ->
+                                    if (!granted) {
+                                        notificationManager.setNotificationPermissionPermanentlyDenied(
+                                            context,
+                                            true
+                                        )
+                                    }
+                                }
+                            }
                         } else {
-                            notificationViewModel.openNotificationSettings()
+                            notificationManager.openAppNotificationSettings(context)
                         }
                     },
                     colors = SwitchDefaults.colors(
@@ -99,16 +112,16 @@ fun SettingsScreen(
 
 @Preview
 @Composable
-fun PreviewSettingsScreenLight() {
+fun PreviewNotificationsScreenLight() {
     AMITheme {
-        SettingsScreen(viewModel(), onBackButton = {})
+        NotificationsScreen(onBackButton = {})
     }
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-fun PreviewSettingsScreenDark() {
+fun PreviewNotificationsScreenDark() {
     AMITheme {
-        SettingsScreen(viewModel(), onBackButton = {})
+        NotificationsScreen(onBackButton = {})
     }
 }

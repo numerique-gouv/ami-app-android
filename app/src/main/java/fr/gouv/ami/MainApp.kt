@@ -23,8 +23,7 @@ import fr.gouv.ami.dev.home.ReviewAppsScreen
 import fr.gouv.ami.home.FranceConnectionScreen
 import fr.gouv.ami.home.WebViewScreen
 import fr.gouv.ami.notifications.NotificationViewModel
-import fr.gouv.ami.settings.SettingsScreen
-import fr.gouv.ami.settings.OnboardingNotificationScreen
+import fr.gouv.ami.notifications.NotificationsScreen
 import fr.gouv.ami.utils.storage.LowStorageManager
 import fr.gouv.ami.webview.WebViewType
 import kotlinx.coroutines.CoroutineScope
@@ -37,7 +36,6 @@ enum class Screen {
     WebView,
     ReviewApp,
     Settings,
-    Onboarding,
     FranceConnection
 }
 
@@ -172,6 +170,9 @@ fun HomeApp(
                         }
                     }
                 },
+                navigateToSettings = {
+                    navController.navigate(Screen.Settings.name)
+                },
                 backButton = {
                     navController.popBackStack()
                 }
@@ -195,20 +196,9 @@ fun HomeApp(
                 })
         }
         composable(route = Screen.Settings.name) {
-            SettingsScreen(
+            NotificationsScreen(
                 onBackButton = {
                     navController.popBackStack()
-                },
-                notificationViewModel = notificationViewModel,
-            )
-        }
-        composable(route = Screen.Onboarding.name) {
-            OnboardingNotificationScreen(
-                notificationViewModel = notificationViewModel,
-                onChooseClick = {
-                    navController.navigate(
-                        route = "${Screen.WebView.name}?${webViewTypeKey}=${WebViewType.HOME.name}"
-                    )
                 }
             )
         }

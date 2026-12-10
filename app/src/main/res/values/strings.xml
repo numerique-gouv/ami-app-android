@@ -17,9 +17,6 @@
     <string name="settings">Paramètres</string>
     <string name="settings_notification">Recevoir les notifications sur mon appareil mobile</string>
 
-    <string name="onboarding_title">Activez les notifications pour suivre vos démarches </string>
-    <string name="onboarding_description">Recevez des alertes de suivi et des rappels utiles quand vous en avez besoin. Vous pourrez les désactiver à tout moment.</string>
-
     <string name="download_started">Téléchargement en cours</string>
     <string name="download_menu_file">Sélectionner un fichier</string>
     <string name="download_menu_camera">Prendre une photo</string>
@@ -36,4 +33,9 @@
     <string name="biometric_prompt_title">Utilisez la biométrie pour valider</string>
 
     <string name="allow_camera_modal">Vous devez autoriser la caméra pour prendre une photo</string>
+
+    <string name="activate_notifications_dialog_message">Ne manquez rien de votre vie administrative !</string>
+    <string name="activate_notifications_dialog_button_ok_title">Activer les notifications</string>
+    <string name="activate_notifications_dialog_button_cancel_title">Plus tard</string>
+
 </resources>

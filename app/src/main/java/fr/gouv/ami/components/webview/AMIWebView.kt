@@ -23,6 +23,7 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -36,6 +37,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.app.ActivityCompat
 import androidx.core.net.toUri
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
@@ -55,8 +59,9 @@ import fr.gouv.ami.data.models.UrlAliases
 import fr.gouv.ami.data.models.UrlNavigation
 import fr.gouv.ami.global.PermissionManager
 import fr.gouv.ami.home.WebViewViewModel
-import fr.gouv.ami.home.WebviewScripts.Companion.nativeInfosScript
-import fr.gouv.ami.home.WebviewScripts.EventWebview
+import fr.gouv.ami.home.scripts.NativeInfosScripts.Companion.nativeInfosScript
+import fr.gouv.ami.home.scripts.EventsScripts.EventWebview
+import fr.gouv.ami.home.scripts.NativeAppStateScripts.Companion.nativeAppStateScript
 import fr.gouv.ami.notifications.RegistrationManager
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
@@ -77,6 +82,7 @@ fun AMIWebView(
     var isLoading by remember { mutableStateOf(false) }
     val swipeRefreshRef = remember { mutableStateOf<SwipeRefreshLayout?>(null) }
     val activity = LocalContext.current as MainActivity
+    val lifecycleOwner = LocalLifecycleOwner.current
 
     LaunchedEffect(Unit) {
         if (webViewViewModel.webView == null) {
@@ -125,6 +131,11 @@ fun AMIWebView(
                     WebViewCompat.addDocumentStartJavaScript(
                         this,
                         nativeInfosScript(context),
+                        setOf("*")
+                    )
+                    WebViewCompat.addDocumentStartJavaScript(
+                        this,
+                        nativeAppStateScript(context),
                         setOf("*")
                     )
                 }
@@ -180,20 +191,6 @@ fun AMIWebView(
                                 }
                             }
 
-                            EventWebview.NOTIFICATION_PERMISSION_REQUESTED -> {
-                                // Trigger notification permission request
-                                webViewViewModel.viewModelScope.launch {
-                                    notificationViewModel.triggerNotificationPermissionRequest()
-                                }
-                            }
-
-                            EventWebview.NOTIFICATION_PERMISSION_REMOVED -> {
-                                // Open system settings to let user revoke permission
-                                webViewViewModel.viewModelScope.launch {
-                                    notificationViewModel.openNotificationSettings()
-                                }
-                            }
-
                             EventWebview.WEBAPP_BRIDGE_READY -> {
                                 Log.d(TAG, "webapp bridge is ready")
                                 webViewViewModel.webView?.post {
@@ -234,6 +231,10 @@ fun AMIWebView(
                                 }
                             }
 
+                            EventWebview.SHOW_PUSH_NOTIFICATION_CONSENT_DIALOG -> {
+                                notificationViewModel.showActivateNotificationDialog = true
+                            }
+
                             else -> {}
                         }
                     }
@@ -244,19 +245,39 @@ fun AMIWebView(
     }
 
     LaunchedEffect(Unit) {
+        notificationViewModel.executeJavaScript.collect { script ->
+            webViewViewModel.webView?.evaluateJavascript(script, null)
+            Log.d("WebView", "Executed JavaScript: $script")
+        }
+    }
+
+    //must be call after executeJavaScript function
+    LaunchedEffect(Unit) {
+        notificationViewModel.updatePushNotificationStatusInWebApp(activity)
+    }
+
+    //check notification permission when activity status is onResume
+    DisposableEffect(lifecycleOwner) {
+        val observer = LifecycleEventObserver { _, event ->
+            if (event == Lifecycle.Event.ON_RESUME) {
+                notificationViewModel.updatePushNotificationStatusInWebApp(activity)
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    LaunchedEffect(Unit) {
         webViewViewModel.refreshView.collect {
             //webViewViewModel.webView?.reload() doesn't work, the history is lost
             webViewViewModel.webView?.evaluateJavascript(
                 "window.location.reload();",
                 null
             )
-        }
-    }
-
-    LaunchedEffect(Unit) {
-        notificationViewModel.executeJavaScript.collect { script ->
-            webViewViewModel.webView?.evaluateJavascript(script, null)
-            Log.d("WebView", "Executed JavaScript: $script")
         }
     }
 
@@ -284,15 +305,6 @@ fun AMIWebView(
                 .fillMaxSize()
                 .imePadding()
         ) {
-            if (notificationViewModel.showNotificationPermissionGrantedBanner) {
-                InformationBanner(
-                    informationType = InformationType.Validation,
-                    title = stringResource(R.string.notification_permission_granted),
-                    icon = R.drawable.ic_information_validation,
-                    onClose = { notificationViewModel.dismissNotificationPermissionGrantedBanner() }
-                )
-            }
-
             if (webViewViewModel.showSSLErrorBanner) {
                 InformationBanner(
                     informationType = InformationType.Error,

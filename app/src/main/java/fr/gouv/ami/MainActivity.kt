@@ -89,6 +89,15 @@ class MainActivity : FragmentActivity() {
             onPermissionLocationResult = null
         }
 
+    var onPermissionNotificationResult: ((Boolean) -> Unit)? = null
+    val permissionNotificationLauncher =
+        registerForActivityResult(
+            ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            onPermissionNotificationResult?.invoke(granted)
+            onPermissionNotificationResult = null
+        }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
