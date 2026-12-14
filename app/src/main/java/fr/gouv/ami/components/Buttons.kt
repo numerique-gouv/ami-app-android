@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.RectangleShape
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -23,10 +24,12 @@ fun PrimaryButton(text: String, onClick: () -> Unit) {
         shape = RectangleShape,
         colors = ButtonDefaults.buttonColors(contentColor = Color.White),
     ) {
-        Text(text = text,
+        Text(
+            text = text,
             modifier = Modifier.padding(vertical = 6.dp),
-            fontSize = 18.sp
-            )
+            fontSize = 18.sp,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -39,7 +42,11 @@ fun SecondaryButton(text: String, onClick: () -> Unit) {
             .padding(vertical = 8.dp),
         shape = RectangleShape
     ) {
-        Text(text, fontSize = 18.sp)
+        Text(
+            text,
+            fontSize = 18.sp,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
