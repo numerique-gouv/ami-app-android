@@ -2,7 +2,7 @@ package fr.gouv.ami.webview
 
 import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
-import fr.gouv.ami.Screen
+import fr.gouv.ami.main.Screen
 import fr.gouv.ami.components.HomeActivateNotificationsDialog
 import fr.gouv.ami.components.webview.AMIWebView
 import fr.gouv.ami.global.BaseScreen

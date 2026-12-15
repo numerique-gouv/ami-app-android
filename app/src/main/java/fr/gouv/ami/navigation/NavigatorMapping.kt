@@ -1,6 +1,6 @@
 package fr.gouv.ami.navigation
 
-import fr.gouv.ami.Screen
+import fr.gouv.ami.main.Screen
 
 object NavigatorMapping {
 

@@ -7,7 +7,7 @@ import android.webkit.JsResult
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebView
-import fr.gouv.ami.MainActivity
+import fr.gouv.ami.main.MainActivity
 import fr.gouv.ami.global.PermissionManager
 
 class AMIWebChromeClient(

@@ -6,7 +6,7 @@ import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.viewmodel.compose.viewModel
-import fr.gouv.ami.Screen
+import fr.gouv.ami.main.Screen
 import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.ui.theme.AMITheme
 import fr.gouv.ami.webview.HomeWebView

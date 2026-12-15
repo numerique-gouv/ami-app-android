@@ -1,4 +1,4 @@
-package fr.gouv.ami
+package fr.gouv.ami.main
 
 import android.net.Uri
 import android.util.Log
@@ -17,6 +17,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import fr.gouv.ami.BuildConfig
 import fr.gouv.ami.api.baseUrl
 import fr.gouv.ami.data.repository.checkAuth
 import fr.gouv.ami.dev.home.ReviewAppsScreen

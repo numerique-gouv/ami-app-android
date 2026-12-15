@@ -1,4 +1,4 @@
-package fr.gouv.ami
+package fr.gouv.ami.main
 
 import android.content.Intent
 import android.net.Uri
@@ -100,6 +100,7 @@ class MainActivity : FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
+
         super.onCreate(savedInstanceState)
 
         // Initialize CookieManager before creating WebView to ensure cookies are properly restored

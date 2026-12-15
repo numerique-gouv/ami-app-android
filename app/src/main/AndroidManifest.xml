@@ -30,7 +30,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AMI.Starting">
         <activity
-            android:name=".MainActivity"
+            android:name=".main.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.AMI.Starting">
             <intent-filter>
