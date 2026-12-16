@@ -4,10 +4,6 @@ import android.net.Uri
 import android.util.Log
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -19,7 +15,6 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import fr.gouv.ami.BuildConfig
 import fr.gouv.ami.api.baseUrl
-import fr.gouv.ami.data.repository.checkAuth
 import fr.gouv.ami.dev.home.ReviewAppsScreen
 import fr.gouv.ami.home.FranceConnectionScreen
 import fr.gouv.ami.home.WebViewScreen
@@ -27,10 +22,7 @@ import fr.gouv.ami.notifications.NotificationViewModel
 import fr.gouv.ami.notifications.NotificationsScreen
 import fr.gouv.ami.utils.storage.LowStorageManager
 import fr.gouv.ami.webview.WebViewType
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.catch
-import kotlinx.coroutines.launch
+import androidx.compose.runtime.collectAsState
 
 //list of all screens
 enum class Screen {
@@ -43,7 +35,8 @@ enum class Screen {
 @Composable
 fun HomeApp(
     navController: NavHostController = rememberNavController(),
-    pendingUrl: String? = null
+    pendingUrl: String? = null,
+    appViewModel: AppViewModel
 ) {
 
     val TAG = object {}.javaClass.enclosingClass?.simpleName ?: "AMI"
@@ -53,155 +46,141 @@ fun HomeApp(
 
     val notificationViewModel = viewModel<NotificationViewModel>()
     val storage = LowStorageManager(LocalContext.current)
-    var isConnected by remember {
-        mutableStateOf(false)
-    }
-
-    var connectionDestination =
-        if (isConnected)
-            "${Screen.WebView.name}?webViewType=${WebViewType.HOME.name}"
-        else
-            Screen.FranceConnection.name
-
-    suspend fun checkConnection() {
-        val token = storage.getBearerToken()
-        if (token != null) {
-            val authenticationFlow = checkAuth(token)
-            authenticationFlow
-                .catch { e ->
-                    isConnected = false
-                    Log.e(TAG, "Error", e)
-                }
-                .collect { response ->
-                    if (response.isSuccessful) {
-                        isConnected = true
-                        Log.d(TAG, "Successfully: user is connected with bearer $token")
-                    } else {
-                        Log.e(
-                            TAG,
-                            "Error: ${response.code()} - ${response.message()}"
-                        )
-                        isConnected = false
-                        storage.clearBearer()
-                    }
-                }
-        }
-    }
 
     LaunchedEffect(Unit) {
-        checkConnection()
+        appViewModel.checkConnection(storage)
     }
 
-    if (pendingUrl != null) {
-        Log.d(TAG, "App has been opened from clicking on a push notification.")
-        //webViewViewModel.currentUrl = pendingUrl
-    }
+    when (appViewModel.appState.collectAsState().value) {
+        AppState.Loading -> {}
 
-    var startDestinationScreen = connectionDestination
+        AppState.Disconnected, AppState.Connected -> {
 
-    if (BuildConfig.FLAVOR == "staging" && pendingUrl == null) {
-        startDestinationScreen = Screen.ReviewApp.name
-    }
+            val connectionDestination =
+                if (appViewModel.appState.collectAsState().value == AppState.Connected)
+                    "${Screen.WebView.name}?webViewType=${WebViewType.HOME.name}"
+                else
+                    Screen.FranceConnection.name
 
-    NavHost(
-        navController = navController,
-        startDestination = startDestinationScreen
-    ) {
-        composable(
-            route = "${Screen.WebView.name}?${webViewTypeKey}={${webViewTypeKey}}&${destinationUrlKey}={${destinationUrlKey}}",
-            arguments = listOf(
-                navArgument(webViewTypeKey) {
-                    type = NavType.StringType
-                    nullable = true
-                },
-                navArgument(destinationUrlKey) {
-                    type = NavType.StringType
-                    nullable = true
-                })
+            if (pendingUrl != null) {
+                Log.d(TAG, "App has been opened from clicking on a push notification.")
+                //webViewViewModel.currentUrl = pendingUrl
+            }
 
-        ) { backStackEntry ->
-            val webViewType = WebViewType.valueOf(
-                Uri.decode(
-                    backStackEntry.arguments?.getString(webViewTypeKey) ?: WebViewType.HOME.name
-                )
-            )
+            var startDestinationScreen = connectionDestination
 
-            val destinationUrl = Uri.decode(
-                backStackEntry.arguments?.getString(destinationUrlKey) ?: baseUrl
-            )
+            if (BuildConfig.FLAVOR == "staging" && pendingUrl == null) {
+                startDestinationScreen = Screen.ReviewApp.name
+            }
 
 
-            WebViewScreen(
-                startUrl = destinationUrl,
-                webViewType = webViewType,
-                notificationViewModel = notificationViewModel,
-                navigate = { screen, destinationUrl, destinationWebViewType ->
-                    CoroutineScope(Dispatchers.IO).launch {
-                        checkConnection()
-                    }
-                    navController.navigate(
-                        route = "${screen.name}?${destinationUrlKey}=${
-                            Uri.encode(
-                                destinationUrl
-                            )
-                        }&${webViewTypeKey}=${destinationWebViewType}"
-                    ) {
-                        if (webViewType == WebViewType.CONNECTION) {
-                            //navigate from the connection webview to france connection screen
-                            if (screen == Screen.FranceConnection) {
-                                popUpTo(navController.graph.findStartDestination().id) {
-                                    inclusive = if (BuildConfig.FLAVOR == "staging")
-                                        false //In staging, the start destination is the review app, so we don't want to remove it
-                                    else
-                                        true
-                                }
-                            }
-                            //navigate from the connection webview to home webview starting from the france connection screen
-                            else if (navController.previousBackStackEntry?.destination?.route == Screen.FranceConnection.name) {
-                                popUpTo(Screen.FranceConnection.name) {
-                                    inclusive = true
-                                }
-                            }
-                            //navigate from connection webview during a silent reconnection
-                            else {
-                                popUpTo(navController.currentDestination!!.id) {
-                                    inclusive = true
-                                }
-                            }
-                        }
-                    }
-                },
-                navigateToSettings = {
-                    navController.navigate(Screen.Settings.name)
-                },
-                backButton = {
-                    navController.popBackStack()
-                }
-            )
-        }
+            NavHost(
+                navController = navController,
+                startDestination = startDestinationScreen
+            ) {
+                composable(
+                    route = "${Screen.WebView.name}?${webViewTypeKey}={${webViewTypeKey}}&${destinationUrlKey}={${destinationUrlKey}}",
+                    arguments = listOf(
+                        navArgument(webViewTypeKey) {
+                            type = NavType.StringType
+                            nullable = true
+                        },
+                        navArgument(destinationUrlKey) {
+                            type = NavType.StringType
+                            nullable = true
+                        })
 
-        composable(route = Screen.ReviewApp.name) {
-            ReviewAppsScreen(
-                onSelectedReviewApp = {
-                    navController.navigate(connectionDestination)
-                }
-            )
-        }
-        composable(route = Screen.FranceConnection.name) {
-            FranceConnectionScreen(
-                onFcClick = {
-                    val url = "${baseUrl}login-france-connect"
-                    navController.navigate(
-                        route = "${Screen.WebView.name}?${destinationUrlKey}=${Uri.encode(url)}&${webViewTypeKey}=${WebViewType.CONNECTION.name}"
+                ) { backStackEntry ->
+                    val webViewType = WebViewType.valueOf(
+                        Uri.decode(
+                            backStackEntry.arguments?.getString(webViewTypeKey)
+                                ?: WebViewType.HOME.name
+                        )
                     )
-                })
-        }
-        composable(route = Screen.Settings.name) {
-            NotificationsScreen(
-                onBackButton = {
-                    navController.popBackStack()
+
+                    val destinationUrl = Uri.decode(
+                        backStackEntry.arguments?.getString(destinationUrlKey) ?: baseUrl
+                    )
+
+
+                    WebViewScreen(
+                        startUrl = destinationUrl,
+                        webViewType = webViewType,
+                        notificationViewModel = notificationViewModel,
+                        navigate = { screen, destinationUrl, destinationWebViewType ->
+                            /*CoroutineScope(Dispatchers.IO).launch {
+                        checkConnection()
+                    }*/
+                            navController.navigate(
+                                route = "${screen.name}?${destinationUrlKey}=${
+                                    Uri.encode(
+                                        destinationUrl
+                                    )
+                                }&${webViewTypeKey}=${destinationWebViewType}"
+                            ) {
+                                if (webViewType == WebViewType.CONNECTION) {
+                                    //navigate from the connection webview to france connection screen
+                                    if (screen == Screen.FranceConnection) {
+                                        appViewModel.disconnect()
+                                        popUpTo(navController.graph.findStartDestination().id) {
+                                            inclusive = if (BuildConfig.FLAVOR == "staging")
+                                                false //In staging, the start destination is the review app, so we don't want to remove it
+                                            else
+                                                true
+                                        }
+                                    }
+                                    //navigate from the connection webview to home webview starting from the france connection screen
+                                    else if (navController.previousBackStackEntry?.destination?.route == Screen.FranceConnection.name) {
+                                        popUpTo(Screen.FranceConnection.name) {
+                                            inclusive = true
+                                        }
+                                    }
+                                    //navigate from connection webview during a silent reconnection
+                                    else {
+                                        popUpTo(navController.currentDestination!!.id) {
+                                            inclusive = true
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        navigateToSettings = {
+                            navController.navigate(Screen.Settings.name)
+                        },
+                        backButton = {
+                            navController.popBackStack()
+                        }
+                    )
                 }
-            )
+
+                composable(route = Screen.ReviewApp.name) {
+                    ReviewAppsScreen(
+                        onSelectedReviewApp = {
+                            navController.navigate(connectionDestination)
+                        }
+                    )
+                }
+                composable(route = Screen.FranceConnection.name) {
+                    FranceConnectionScreen(
+                        onFcClick = {
+                            val url = "${baseUrl}login-france-connect"
+                            navController.navigate(
+                                route = "${Screen.WebView.name}?${destinationUrlKey}=${
+                                    Uri.encode(
+                                        url
+                                    )
+                                }&${webViewTypeKey}=${WebViewType.CONNECTION.name}"
+                            )
+                        })
+                }
+                composable(route = Screen.Settings.name) {
+                    NotificationsScreen(
+                        onBackButton = {
+                            navController.popBackStack()
+                        }
+                    )
+                }
+            }
         }
     }
 }
