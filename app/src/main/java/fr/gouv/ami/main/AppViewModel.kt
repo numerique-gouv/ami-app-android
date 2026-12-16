@@ -5,6 +5,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import fr.gouv.ami.data.repository.checkAuth
 import fr.gouv.ami.utils.storage.LowStorageManager
+import fr.gouv.ami.webview.WebViewType
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.catch
@@ -51,5 +52,12 @@ class AppViewModel : ViewModel() {
                 _appState.value = AppState.Disconnected
             }
         }
+    }
+
+    fun getConnectionDestination(): String {
+        return if (_appState.value == AppState.Connected)
+            "${Screen.WebView.name}?webViewType=${WebViewType.HOME.name}"
+        else
+            Screen.FranceConnection.name
     }
 }

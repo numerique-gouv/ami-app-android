@@ -56,22 +56,16 @@ fun HomeApp(
 
         AppState.Disconnected, AppState.Connected -> {
 
-            val connectionDestination =
-                if (appViewModel.appState.collectAsState().value == AppState.Connected)
-                    "${Screen.WebView.name}?webViewType=${WebViewType.HOME.name}"
-                else
-                    Screen.FranceConnection.name
-
             if (pendingUrl != null) {
                 Log.d(TAG, "App has been opened from clicking on a push notification.")
                 //webViewViewModel.currentUrl = pendingUrl
             }
 
-            var startDestinationScreen = connectionDestination
-
-            if (BuildConfig.FLAVOR == "staging" && pendingUrl == null) {
-                startDestinationScreen = Screen.ReviewApp.name
-            }
+            val startDestinationScreen =
+                if (BuildConfig.FLAVOR == "staging" && pendingUrl == null)
+                    Screen.ReviewApp.name
+            else
+                appViewModel.getConnectionDestination()
 
 
             NavHost(
@@ -152,7 +146,7 @@ fun HomeApp(
                 composable(route = Screen.ReviewApp.name) {
                     ReviewAppsScreen(
                         onSelectedReviewApp = {
-                            navController.navigate(connectionDestination)
+                            navController.navigate(appViewModel.getConnectionDestination())
                         }
                     )
                 }
