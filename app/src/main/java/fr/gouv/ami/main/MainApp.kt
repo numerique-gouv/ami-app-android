@@ -108,9 +108,6 @@ fun HomeApp(
                         webViewType = webViewType,
                         notificationViewModel = notificationViewModel,
                         navigate = { screen, destinationUrl, destinationWebViewType ->
-                            /*CoroutineScope(Dispatchers.IO).launch {
-                        checkConnection()
-                    }*/
                             navController.navigate(
                                 route = "${screen.name}?${destinationUrlKey}=${
                                     Uri.encode(
@@ -121,7 +118,6 @@ fun HomeApp(
                                 if (webViewType == WebViewType.CONNECTION) {
                                     //navigate from the connection webview to france connection screen
                                     if (screen == Screen.FranceConnection) {
-                                        appViewModel.disconnect()
                                         popUpTo(navController.graph.findStartDestination().id) {
                                             inclusive = if (BuildConfig.FLAVOR == "staging")
                                                 false //In staging, the start destination is the review app, so we don't want to remove it

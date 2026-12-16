@@ -52,8 +52,4 @@ class AppViewModel : ViewModel() {
             }
         }
     }
-
-    fun disconnect() {
-        _appState.value = AppState.Disconnected
-    }
 }
