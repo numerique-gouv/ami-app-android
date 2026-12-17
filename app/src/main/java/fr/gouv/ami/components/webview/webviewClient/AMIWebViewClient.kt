@@ -21,7 +21,13 @@ import fr.gouv.ami.navigation.NavigatorMapping
 import fr.gouv.ami.navigation.PromotedUrls
 import androidx.core.net.toUri
 import fr.gouv.ami.api.baseUrl
+import fr.gouv.ami.data.models.TrustedUrlOutput
+import fr.gouv.ami.data.repository.getTrustedUrls
 import fr.gouv.ami.webview.WebViewType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
 
 class AMIWebViewClient(
     private val webViewModel: WebViewViewModel,
@@ -33,6 +39,30 @@ class AMIWebViewClient(
     private val navigate: (Screen, String?, WebViewType?) -> Unit = { _, _, _ -> }
 ) : WebViewClient() {
     val TAG = "AMIWebViewClient"
+    var trustedUrls: List<String> = emptyList()
+
+    init {
+        CoroutineScope(Dispatchers.Main).launch {
+            val trustedUrlsFlow = getTrustedUrls()
+            trustedUrlsFlow
+                .catch { e ->
+                    Log.e(TAG, "Error", e)
+                }
+                .collect { response ->
+                    if (response.isSuccessful) {
+                        response.body()?.let {
+                            trustedUrls = it.trustedUrls
+                            Log.d(TAG, "Successfully: the trusted urls are ${trustedUrls}")
+                        }
+                    } else {
+                        Log.e(
+                            TAG,
+                            "Error loading trusted urls: ${response.code()} - ${response.message()}"
+                        )
+                    }
+                }
+        }
+    }
 
     private fun navigateTo(
         screen: Screen,
