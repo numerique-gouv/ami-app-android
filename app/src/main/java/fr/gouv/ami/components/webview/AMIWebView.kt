@@ -45,9 +45,9 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
-import fr.gouv.ami.MainActivity
+import fr.gouv.ami.main.MainActivity
 import fr.gouv.ami.R
-import fr.gouv.ami.Screen
+import fr.gouv.ami.main.Screen
 import fr.gouv.ami.api.baseUrl
 import fr.gouv.ami.components.ImportFileBottomSheet
 import fr.gouv.ami.components.InformationBanner

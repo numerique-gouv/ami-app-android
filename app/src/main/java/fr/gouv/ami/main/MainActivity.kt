@@ -1,4 +1,4 @@
-package fr.gouv.ami
+package fr.gouv.ami.main
 
 import android.content.Intent
 import android.net.Uri
@@ -10,6 +10,7 @@ import android.webkit.WebChromeClient.FileChooserParams
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.ViewModelProvider
@@ -98,8 +99,15 @@ class MainActivity : FragmentActivity() {
             onPermissionNotificationResult = null
         }
 
+    private val appViewModel: AppViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        val splashScreen = installSplashScreen()
+
+        splashScreen.setKeepOnScreenCondition {
+            appViewModel.appState.value == AppState.Loading
+        }
+
         super.onCreate(savedInstanceState)
 
         // Initialize CookieManager before creating WebView to ensure cookies are properly restored
@@ -116,7 +124,10 @@ class MainActivity : FragmentActivity() {
         enableEdgeToEdge()
         setContent {
             AMITheme {
-                HomeApp(pendingUrl = if (url != null) "${url}#/notifications" else null)
+                HomeApp(
+                    pendingUrl = if (url != null) "${url}#/notifications" else null,
+                    appViewModel = appViewModel
+                )
             }
         }
     }

@@ -14,7 +14,7 @@ import android.webkit.SslErrorHandler
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
-import fr.gouv.ami.Screen
+import fr.gouv.ami.main.Screen
 import fr.gouv.ami.components.handleSslError
 import fr.gouv.ami.home.WebViewViewModel
 import fr.gouv.ami.navigation.NavigatorMapping

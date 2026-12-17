@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import fr.gouv.ami.main.MainActivity
 import fr.gouv.ami.components.AmiBiometricPrompt
 import fr.gouv.ami.utils.storage.DataStoreFactory
 import fr.gouv.ami.utils.storage.LocalStorageError

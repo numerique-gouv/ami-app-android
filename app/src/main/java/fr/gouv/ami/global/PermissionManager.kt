@@ -4,7 +4,7 @@ import android.Manifest
 import android.content.pm.PackageManager
 import android.util.Log
 import androidx.core.content.ContextCompat
-import fr.gouv.ami.MainActivity
+import fr.gouv.ami.main.MainActivity
 
 class PermissionManager(
     private val activity: MainActivity
