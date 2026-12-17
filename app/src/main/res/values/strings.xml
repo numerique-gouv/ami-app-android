@@ -6,6 +6,7 @@
     <string name="enable">Activer</string>
     <string name="maybe_later">Peut-être plus tard</string>
     <string name="common_cancel">Annuler</string>
+    <string name="common_continue">Continuer</string>
     <string name="allow_camera">Autoriser la caméra</string>
 
     <string name="connection_lost_title">Problème de connexion Internet</string>
@@ -37,5 +38,8 @@
     <string name="activate_notifications_dialog_message">Ne manquez rien de votre vie administrative !</string>
     <string name="activate_notifications_dialog_button_ok_title">Activer les notifications</string>
     <string name="activate_notifications_dialog_button_cancel_title">Plus tard</string>
+
+    <string name="trusted_urls_request_dialog_title">Vous allez sortir d\'AMI</string>
+    <string name="trusted_urls_request_dialog_description">Vous allez quitter l\’espace sécurisé de l\’application, êtes-vous sûr(e) de vouloir continuer ? </string>
 
 </resources>
