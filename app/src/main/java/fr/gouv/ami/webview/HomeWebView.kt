@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.gouv.ami.Screen
 import fr.gouv.ami.components.HomeActivateNotificationsDialog
+import fr.gouv.ami.components.TrustedUrlsRequestDialog
 import fr.gouv.ami.components.webview.AMIWebView
 import fr.gouv.ami.global.BaseScreen
 import fr.gouv.ami.home.WebViewViewModel
@@ -37,6 +38,19 @@ fun HomeWebView(
                 onConfirmation = {
                     notificationViewModel.showActivateNotificationDialog = false
                     navigateToSettings()
+                }
+            )
+        }
+        if (!webViewViewModel.isTrustZone) {
+            TrustedUrlsRequestDialog(
+                onDismissRequest = {
+                    // user remains within AMI
+                    webViewViewModel.isTrustZone = true
+                },
+                onConfirmation = {
+                    // the user exits AMI application
+                    // the url is open in a browser
+                    webViewViewModel.isTrustZone = true
                 }
             )
         }

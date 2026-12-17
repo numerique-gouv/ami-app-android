@@ -31,6 +31,9 @@ class WebViewViewModel(webviewType: WebViewType) : BaseViewModel() {
     var aliases by mutableStateOf(emptyArray<UrlAliases>())
     var authenticationUrls by mutableStateOf(emptyList<String>())
 
+    var trustedUrls by mutableStateOf(emptyList<String>())
+    var isTrustZone by mutableStateOf(true)
+
     var showSSLErrorBanner by mutableStateOf(false)
         private set
 

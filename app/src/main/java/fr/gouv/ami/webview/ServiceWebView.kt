@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.gouv.ami.Screen
 import fr.gouv.ami.components.BackBar
+import fr.gouv.ami.components.TrustedUrlsRequestDialog
 import fr.gouv.ami.components.webview.AMIWebView
 import fr.gouv.ami.global.BaseScreen
 import fr.gouv.ami.home.WebViewViewModel
@@ -40,6 +41,17 @@ fun ServiceWebView(
                 webViewViewModel,
                 notificationViewModel,
                 navigate = navigate
+            )
+        }
+        if (!webViewViewModel.isTrustZone) {
+            TrustedUrlsRequestDialog(
+                onDismissRequest = {
+                    // user remains within AMI
+                    webViewViewModel.isTrustZone = true
+                },
+                onConfirmation = {
+                    webViewViewModel.isTrustZone = true
+                }
             )
         }
     }

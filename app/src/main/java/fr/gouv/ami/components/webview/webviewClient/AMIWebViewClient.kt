@@ -39,7 +39,6 @@ class AMIWebViewClient(
     private val navigate: (Screen, String?, WebViewType?) -> Unit = { _, _, _ -> }
 ) : WebViewClient() {
     val TAG = "AMIWebViewClient"
-    var trustedUrls: List<String> = emptyList()
 
     init {
         CoroutineScope(Dispatchers.Main).launch {
@@ -51,8 +50,11 @@ class AMIWebViewClient(
                 .collect { response ->
                     if (response.isSuccessful) {
                         response.body()?.let {
-                            trustedUrls = it.trustedUrls
-                            Log.d(TAG, "Successfully: the trusted urls are ${trustedUrls}")
+                            webViewModel.trustedUrls = it.trustedUrls
+                            Log.d(
+                                TAG,
+                                "Successfully: the trusted urls are ${webViewModel.trustedUrls}"
+                            )
                         }
                     } else {
                         Log.e(
