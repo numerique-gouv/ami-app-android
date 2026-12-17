@@ -36,6 +36,8 @@ class AppViewModel : ViewModel() {
                         Log.e(TAG, "Error", e)
                     }
                     .collect { response ->
+                        // if the server return a successful response then the user is connected
+                        // isAuthenticated is always true
                         if (response.isSuccessful) {
                             _appState.value = AppState.Connected
                             Log.d(TAG, "Successfully: user is connected with bearer $token")
