@@ -1,6 +1,8 @@
 package fr.gouv.ami.webview
 
+import android.content.Intent
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.viewmodel.compose.viewModel
 import fr.gouv.ami.Screen
 import fr.gouv.ami.components.HomeActivateNotificationsDialog
@@ -10,6 +12,7 @@ import fr.gouv.ami.global.BaseScreen
 import fr.gouv.ami.home.WebViewViewModel
 import fr.gouv.ami.home.WebViewViewModelFactory
 import fr.gouv.ami.notifications.NotificationViewModel
+import androidx.core.net.toUri
 
 @Composable
 fun HomeWebView(
@@ -19,6 +22,7 @@ fun HomeWebView(
     navigateToSettings: () -> Unit
 ) {
     val TAG = "HomeWebView"
+    val context = LocalContext.current
     val webViewViewModel = viewModel<WebViewViewModel>(
         factory = WebViewViewModelFactory(WebViewType.HOME)
     )
@@ -51,6 +55,11 @@ fun HomeWebView(
                     // the user exits AMI application
                     // the url is open in a browser
                     webViewViewModel.isTrustZone = true
+                    val browserIntent = Intent(
+                        Intent.ACTION_VIEW,
+                        webViewViewModel.pendingUrl.toString().toUri()
+                    )
+                    context.startActivity(browserIntent)
                 }
             )
         }
