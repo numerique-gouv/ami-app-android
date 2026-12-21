@@ -16,6 +16,7 @@ import fr.gouv.ami.global.BaseViewModel
 import fr.gouv.ami.webview.WebViewType
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
+import java.net.URL
 
 class WebViewViewModel(webviewType: WebViewType) : BaseViewModel() {
     private val TAG = this::class.java.simpleName
@@ -30,6 +31,10 @@ class WebViewViewModel(webviewType: WebViewType) : BaseViewModel() {
 
     var aliases by mutableStateOf(emptyArray<UrlAliases>())
     var authenticationUrls by mutableStateOf(emptyList<String>())
+
+    var trustedUrls by mutableStateOf(emptyList<String>())
+    var isTrustZone by mutableStateOf(true)
+    var pendingUrl: URL? = null
 
     var showSSLErrorBanner by mutableStateOf(false)
         private set

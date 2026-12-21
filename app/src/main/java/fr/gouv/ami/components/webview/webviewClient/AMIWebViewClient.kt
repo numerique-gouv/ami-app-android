@@ -21,7 +21,13 @@ import fr.gouv.ami.navigation.NavigatorMapping
 import fr.gouv.ami.navigation.PromotedUrls
 import androidx.core.net.toUri
 import fr.gouv.ami.api.baseUrl
+import fr.gouv.ami.data.repository.getTrustedUrls
 import fr.gouv.ami.webview.WebViewType
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.launch
+import java.net.URL
 
 class AMIWebViewClient(
     private val webViewModel: WebViewViewModel,
@@ -33,6 +39,32 @@ class AMIWebViewClient(
     private val navigate: (Screen, String?, WebViewType?) -> Unit = { _, _, _ -> }
 ) : WebViewClient() {
     val TAG = "AMIWebViewClient"
+
+    init {
+        CoroutineScope(Dispatchers.IO).launch {
+            val trustedUrlsFlow = getTrustedUrls()
+            trustedUrlsFlow
+                .catch { e ->
+                    Log.e(TAG, "Error", e)
+                }
+                .collect { response ->
+                    if (response.isSuccessful) {
+                        response.body()?.let {
+                            webViewModel.trustedUrls = it.trustedUrls
+                            Log.d(
+                                TAG,
+                                "Successfully: the trusted urls are ${webViewModel.trustedUrls} and size is ${webViewModel.trustedUrls.size}"
+                            )
+                        }
+                    } else {
+                        Log.e(
+                            TAG,
+                            "Error loading trusted urls: ${response.code()} - ${response.message()}"
+                        )
+                    }
+                }
+        }
+    }
 
     private fun navigateTo(
         screen: Screen,
@@ -81,6 +113,21 @@ class AMIWebViewClient(
                 webViewType = WebViewType.CONNECTION
             )
             return true
+        }
+
+        if (webViewModel.webViewType != WebViewType.CONNECTION) {
+            var isTrustUrl = false
+            webViewModel.trustedUrls.forEach { trustedUrl ->
+                if (url.contains(regex = Regex(trustedUrl))) {
+                    isTrustUrl = true
+                    return@forEach
+                }
+            }
+            webViewModel.isTrustZone = isTrustUrl
+            if (!isTrustUrl) {
+                webViewModel.pendingUrl = URL(url)
+                return true
+            }
         }
 
         //Switch to another service
