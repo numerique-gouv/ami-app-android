@@ -48,7 +48,7 @@ import fr.gouv.ami.utils.EmailManager
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FranceConnexionScreen(onFcClick: () -> Unit) {
+fun FranceConnectionScreen(onFcClick: () -> Unit) {
     val targetTchap = "fr.gouv.tchap.a"
     val context = LocalContext.current
     val uriHandler = LocalUriHandler.current
@@ -136,57 +136,6 @@ fun FranceConnexionScreen(onFcClick: () -> Unit) {
                 }
             }
         }
-
-        if (showBottomSheet) {
-            ModalBottomSheet(
-                onDismissRequest = { showBottomSheet = false },
-                sheetState = sheetState
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                ) {
-                    //ask for help online
-                    Row(
-                        modifier = Modifier
-                            .padding(vertical = 12.dp)
-                            .clickable(
-                                onClick = {
-                                    showBottomSheet = false
-                                }),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Image(
-                            modifier = Modifier.padding(end = 8.dp),
-                            painter = painterResource(R.drawable.dsfr_edit_fill),
-                            contentDescription = "online",
-                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                        )
-                        Text(stringResource(R.string.help_online))
-                    }
-                    //send an email
-                    Row(
-                        modifier = Modifier
-                            .padding(vertical = 12.dp)
-                            .clickable(onClick = {
-                                showBottomSheet = false
-                                val emailManager = EmailManager(context)
-                                emailManager.emailTo()
-                            }),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Image(
-                            modifier = Modifier.padding(end = 8.dp),
-                            painter = painterResource(R.drawable.dsfr_mail_fill),
-                            contentDescription = "email",
-                            colorFilter = ColorFilter.tint(MaterialTheme.colorScheme.primary)
-                        )
-                        Text(stringResource(R.string.help_email))
-                    }
-                }
-            }
-        }
     }
 }
 
@@ -216,16 +165,16 @@ fun Context.openOrInstallApp(packageName: String) {
 
 @Preview
 @Composable
-fun PreviewFranceConnexionScreenLight() {
+fun PreviewFranceConnectionScreenLight() {
     AMITheme {
-        FranceConnexionScreen() {}
+        FranceConnectionScreen() {}
     }
 }
 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
-fun PreviewFranceConnexionScreenDark() {
+fun PreviewFranceConnectionScreenDark() {
     AMITheme {
-        FranceConnexionScreen() {}
+        FranceConnectionScreen() {}
     }
 }

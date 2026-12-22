@@ -27,4 +27,9 @@ interface ApiService {
         @Header("Authorization") token: String
     ): Response<AuthenticationOutput>
 
+    /** Api Utils **/
+
+    @GET("/api-utils/trusted_urls")
+    suspend fun getTrustedUrls() : Response<TrustedUrlOutput>
+
 }
