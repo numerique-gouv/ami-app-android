@@ -3,14 +3,12 @@ package fr.gouv.ami.components.webview.webviewClient
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.content.pm.PackageManager
-import android.content.pm.ResolveInfo
 import android.graphics.Bitmap
 import android.net.http.SslError
-import android.os.Build
 import android.util.Log
 import android.webkit.CookieManager
 import android.webkit.SslErrorHandler
+import android.webkit.URLUtil
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -80,6 +78,12 @@ class AMIWebViewClient(
         Log.d(TAG, "shouldOverrideUrlLoading is called from ${request?.url?.toString()}")
 
         val url = request?.url?.toString() ?: return false
+        val context = view?.context ?: return false
+
+        // it's not a http request
+        if (!URLUtil.isHttpUrl(url) && !URLUtil.isHttpsUrl(url)) {
+            return launchNativeApp(context, url)
+        }
 
         //url is promoted
         val urlAlias = webViewModel.aliases.firstOrNull {
@@ -151,17 +155,7 @@ class AMIWebViewClient(
             navigateTo(Screen.WebView, url)
             return true
         }
-
-        // Show loader immediately on link click (before onPageStarted)
-        onLoadingChanged(true)
-        // Try launching the URL in an external app, in case it's a deeplink.
-        val context = view?.context ?: return false
-
-        return if (Build.VERSION.SDK_INT >= 30) {
-            launchNativeApi30(context, url)
-        } else {
-            launchNativeBeforeApi30(context, url)
-        }
+        return false
     }
 
     override fun doUpdateVisitedHistory(
@@ -216,12 +210,10 @@ class AMIWebViewClient(
         return url.contains("is_logged_out")
     }
 
-    private fun launchNativeApi30(context: Context, url: String): Boolean {
-        Log.d(TAG, "API at of after 30")
+    private fun launchNativeApp(context: Context, url: String): Boolean {
         val nativeAppIntent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
             addCategory(Intent.CATEGORY_BROWSABLE)
-            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            addFlags(Intent.FLAG_ACTIVITY_REQUIRE_NON_BROWSER)
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK
         }
         return try {
             context.startActivity(nativeAppIntent)
@@ -231,68 +223,5 @@ class AMIWebViewClient(
             Log.d(TAG, "Didn't find a native app")
             false
         }
-    }
-
-    private fun launchNativeBeforeApi30(context: Context, url: String): Boolean {
-        Log.d(TAG, "API before 30")
-        val pm = context.packageManager
-
-        // Get all Apps that resolve a generic url (both http:// and https://)
-        val httpBrowserIntent = Intent(Intent.ACTION_VIEW, "http://".toUri()).apply {
-            addCategory(Intent.CATEGORY_BROWSABLE)
-        }
-        val httpsBrowserIntent = Intent(Intent.ACTION_VIEW, "https://".toUri()).apply {
-            addCategory(Intent.CATEGORY_BROWSABLE)
-        }
-        val genericResolvedList =
-            extractPackageNames(
-                pm.queryIntentActivities(
-                    httpBrowserIntent,
-                    PackageManager.MATCH_ALL
-                )
-            ) +
-                    extractPackageNames(
-                        pm.queryIntentActivities(
-                            httpsBrowserIntent,
-                            PackageManager.MATCH_ALL
-                        )
-                    )
-        Log.d(TAG, "Native apps that can open any url: $genericResolvedList")
-
-        // Get all apps that resolve the specific Url
-        val specializedActivityIntent = Intent(Intent.ACTION_VIEW, url.toUri()).apply {
-            addCategory(Intent.CATEGORY_BROWSABLE)
-        }
-        val resolvedSpecializedList =
-            extractPackageNames(
-                pm.queryIntentActivities(
-                    specializedActivityIntent,
-                    0
-                )
-            ).toMutableSet()
-        Log.d(
-            TAG,
-            "Native apps that can open the following url $url: $resolvedSpecializedList"
-        )
-
-        // Keep only the Urls that resolve the specific, but not the generic urls.
-        resolvedSpecializedList.removeAll(genericResolvedList)
-        Log.d(TAG, "Specialized apps: $resolvedSpecializedList")
-
-        // If the list is empty, no native app handlers were found.
-        if (resolvedSpecializedList.isEmpty()) {
-            Log.d(TAG, "Didn't find a native app")
-            return false
-        }
-
-        // We found native handlers. Launch the Intent.
-        specializedActivityIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-        context.startActivity(specializedActivityIntent)
-        Log.d(TAG, "Found a native app, launching it")
-        return true
-    }
-
-    private fun extractPackageNames(resolveInfos: List<ResolveInfo>): Set<String> {
-        return resolveInfos.map { it.activityInfo.packageName }.toSet()
     }
 }
