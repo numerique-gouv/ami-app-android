@@ -20,9 +20,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.LinkAnnotation
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withLink
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -74,6 +79,30 @@ fun FranceConnectionScreen(onFcClick: () -> Unit, onHelpClick: () -> Unit) {
                         bottom = 24.dp
                     ),
                     text = stringResource(R.string.franceConnexion_subtitle),
+                    fontSize = 14.sp
+                )
+                Text(
+                    buildAnnotatedString {
+                        append("${stringResource(R.string.cgu_part1)} ")
+                        withLink(
+                            LinkAnnotation.Url(
+                                "https://www.service-public.gouv.fr/P10426",
+                                TextLinkStyles(
+                                    style = SpanStyle(
+                                        fontWeight = FontWeight.Bold,
+                                        textDecoration = TextDecoration.Underline
+                                    )
+                                )
+                            )
+                        ) {
+                            append(stringResource(R.string.cgu_link))
+                        }
+                        append(" ${stringResource(R.string.cgu_part2)}")
+                    },
+                    modifier = Modifier.padding(
+                        bottom = 24.dp
+                    ),
+                    //text = stringResource(R.string.cgu_link),
                     fontSize = 14.sp
                 )
                 Button(
