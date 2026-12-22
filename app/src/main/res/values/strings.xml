@@ -25,11 +25,15 @@
     <string name="ssl_error_title">Erreur de certificat</string>
     <string name="ssl_error_description">Le certificat n\'est pas reconnu.</string>
 
-    <string name="franceConnection_description">Pour accéder à vos droits, des conseils personnalisés et les échéances liées à votre situation personnelle, merci de vous connecter avec FranceConnect.</string>
-    <string name="franceConnection_subtitle">FranceConnect est la solution proposée par l\'Etat pour sécuriser et simplifier la connexion à vos services en ligne.</string>
+    <string name="home_title">Me connecter à AMI</string>
+    <string name="franceConnexion_subtitle">FranceConnect est la solution proposée par l\'Etat pour sécuriser et simplifier la connexion à vos services en ligne.</string>
     <string name="FC_button_description">Qu\'est ce que FranceConnect ?</string>
-    <string name="connection_difficult">Vous n\'arrivez pas à vous connecter ?</string>
-    <string name="tchap">Contactez-nous sur Tchap</string>
+    <string name="cannot_connect">Je n\'arrive pas à me connecter</string>
+    <string name="cgu_part1">Nous vous invitons par ailleurs à prendre connaissance des</string>
+    <string name="cgu_link">conditions générales d\’utilisation</string>
+    <string name="cgu_part2">de l\’application</string>
+
+    <string name="email_body">Merci de ne pas effacer le texte ci-dessous. \n Mon code d\'identification : %1$s</string>
 
     <string name="biometric_prompt_title">Utilisez la biométrie pour valider</string>
 
@@ -42,4 +46,5 @@
     <string name="trusted_urls_request_dialog_title">Vous allez sortir d\'AMI</string>
     <string name="trusted_urls_request_dialog_description">Vous allez quitter l\’espace sécurisé de l\’application, êtes-vous sûr(e) de vouloir continuer ? </string>
 
+>>>>>>> master
 </resources>
