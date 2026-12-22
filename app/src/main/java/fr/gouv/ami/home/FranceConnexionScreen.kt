@@ -17,7 +17,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -34,8 +33,7 @@ import fr.gouv.ami.ui.theme.AMITheme
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FranceConnectionScreen(onFcClick: () -> Unit) {
-    val context = LocalContext.current
+fun FranceConnectionScreen(onFcClick: () -> Unit, onHelpClick: () -> Unit) {
     val uriHandler = LocalUriHandler.current
 
     BaseScreen(viewModel = viewModel()) {
@@ -106,7 +104,7 @@ fun FranceConnectionScreen(onFcClick: () -> Unit) {
             ) {
                 TextButton(
                     onClick = {
-
+                        onHelpClick()
                     }
                 ) {
                     Text(
@@ -124,7 +122,7 @@ fun FranceConnectionScreen(onFcClick: () -> Unit) {
 @Composable
 fun PreviewFranceConnectionScreenLight() {
     AMITheme {
-        FranceConnectionScreen() {}
+        FranceConnectionScreen(onFcClick = {}, onHelpClick = {})
     }
 }
 
@@ -132,6 +130,6 @@ fun PreviewFranceConnectionScreenLight() {
 @Composable
 fun PreviewFranceConnectionScreenDark() {
     AMITheme {
-        FranceConnectionScreen() {}
+        FranceConnectionScreen(onFcClick = {}, onHelpClick = {})
     }
 }

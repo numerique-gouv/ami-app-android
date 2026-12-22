@@ -161,6 +161,16 @@ fun HomeApp(
                                     )
                                 }&${webViewTypeKey}=${WebViewType.CONNECTION.name}"
                             )
+                        },
+                        onHelpClick = {
+                            val url = "${baseUrl}#/contact"
+                            navController.navigate(
+                                route = "${Screen.WebView.name}?${destinationUrlKey}=${
+                                    Uri.encode(
+                                        url
+                                    )
+                                }&${webViewTypeKey}=${WebViewType.HOME.name}"
+                            )
                         })
                 }
                 composable(route = Screen.Settings.name) {
